@@ -418,6 +418,7 @@ def Generate_Otp(request):
 			request.session['type']=user_type
 			request.session['email']=email
 			request.session['otp']=OTP
+			request.session['otp_verified']=False
 
 			recipient_list=[]
 			recipient_list.append(email)
@@ -435,7 +436,8 @@ def Verify_Otp(request):
 
 	if request.POST.get('otp'):
 		otp=request.session['otp']
-		if request.POST.get('otp')==otp:
+		if otp and request.POST.get('otp')==otp:
+			request.session['otp_verified']=True
 			return render(request,'new_password.html')
 		else:
 			msg="Otp Incorrect,Enter Correct Otp !!"
@@ -443,6 +445,8 @@ def Verify_Otp(request):
 
 def Update_Password(request):
 	
+	if not request.session.get('otp_verified'):
+		return render(request,'forgot_password.html')
 	if request.POST.get('new_password')==request.POST.get('re_password'):
 		c={}
 		c.update(csrf(request))
@@ -461,6 +465,7 @@ def Update_Password(request):
 		request.session['email']=None
 		request.session['type']=None
 		request.session['otp']=None
+		request.session['otp_verified']=False
 
 		error_msg="Your Password Is Successfully Changed"
 
